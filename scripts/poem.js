@@ -12,14 +12,18 @@ async function fetchRandomPoem() {
     poemDisplay.innerHTML = '<p class="loading">Searching the archives...</p>';
 
     try {
-        const response = await fetch(POETRY_API_URL);
-        const data = await response.json();
-        const poem = data[0];
+        let poem;
+        do{
+            let response = await fetch(POETRY_API_URL);
+            let data = await response.json();
+            poem = data[0];
+        } while (poem.linecount > 30)
 
         poemDisplay.innerHTML = `
-            <h2>${poem.title}</h2>
-            <p class="author">by ${poem.author}</p>
+            <h2 id="poemTitle">${poem.title}</h2>
+            <p class="author" id="poemAuthor">by ${poem.author}</p>
             <div class="lines">${poem.lines.join('\n')}</div>
+            <button class="btn" onclick="poemSearch()">Learn more about this poem</button>
         `;
     } catch (error) {
         poemDisplay.innerHTML = `<p>Exclamation! We couldn't reach the library. Try again in a moment.</p>`;
@@ -36,6 +40,14 @@ function logManualEntry() {
         alert("Please enter a title.");
     }
 }
+
+function poemSearch() {
+    title = document.getElementById("poemTitle").textContent;
+    author = document.getElementById("poemAuthor").textContent;
+    const query = `${title}, ${author}`;
+    const searchUrl = "https://www.google.com/search?q=" + encodeURIComponent(query);
+    window.open(searchUrl, '_blank');
+  }
 
 // Event Listeners
 refreshBtn.addEventListener('click', fetchRandomPoem);
